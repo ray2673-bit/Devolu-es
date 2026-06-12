@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Sistema de Controle de Produtos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card-stat {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .card-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .section {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 1.4em;
+        }
+
+        .section-header i {
+            color: var(--primary);
+            font-size: 1.6em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--bg-dark);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: var(--bg-hover);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        tbody tr.warranty-highlight {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--danger);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border-left: 4px solid var(--success);
+            color: #a7f3d0;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border-left: 4px solid var(--danger);
+            color: #fca5a5;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.15);
+            border-left: 4px solid var(--warning);
+            color: #fef3c7;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #a7f3d0;
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .management-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .management-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-dark);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .management-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button,
+        .pagination span {
+            padding: 8px 12px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .pagination button:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .pagination .active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header h1 {
+                width: 100%;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+
+            .card-stat-value {
+                font-size: 1.8em;
+            }
+
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.85em;
+                min-height: 44px;
+            }
+
+            table {
+                font-size: 0.8em;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.2em;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn-group .btn {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.7em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-box"></i>
+                Controle de Produtos
+            </h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="exportExcel()">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button class="btn btn-warning" onclick="exportPDF()">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+                <button class="btn btn-secondary" onclick="abrirCompartilhamento()">
+                    <i class="fas fa-share-alt"></i> Compartilhar
+                </button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="dashboard">
+            <div class="card-stat">
+                <div class="card-stat-label"><i class="fas fa-list"></i> Protocolos</div>
+                <div class="card-stat-value" id="totalProtocolos">0</div>
+            </div>
+            <div class="card-stat">
+                <div class="card-stat-label"><i class="fas fa-cubes"></i> Total Produtos</div>
+                <div class="card-stat-value" id="totalProdutos">0</div>
+            </div>
+            <div class="card-stat">
+                <div class="card-stat-label"><i class="fas fa-check-circle"></i> Funcionando</div>
+                <div class="card-stat-value" id="totalFuncionando" style="color: var(--success);">0</div>
+            </div>
+            <div class="card-stat">
+                <div class="card-stat-label"><i class="fas fa-tools"></i> Garantia</div>
+                <div class="card-stat-value" id="totalGarantia" style="color: var(--danger);">0</div>
+            </div>
+        </div>
+
+        <!-- ABAS -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('cadastro', this)">
+                <i class="fas fa-plus"></i> Cadastro
+            </button>
+            <button class="tab" onclick="switchTab('filtros', this)">
+                <i class="fas fa-filter"></i> Filtros
+            </button>
+            <button class="tab" onclick="switchTab('listagem', this)">
+                <i class="fas fa-table"></i> Listagem
+            </button>
+            <button class="tab" onclick="switchTab('gerenciamento', this)">
+                <i class="fas fa-cog"></i> Gerenciamento
+            </button>
+        </div>
+
+        <!-- ABAS CONTEÚDO -->
+        <div id="cadastro" class="tab-content active">
+            <div class="section">
+                <div class="section-header">
+                    <i class="fas fa-plus-circle"></i>
+                    <h2>Registrar Protocolo</h2>
+                </div>
+
+                <div id="alertContainer"></div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Produto *</label>
+                        <select id="produto" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Voltagem (V)</label>
+                        <input type="number" id="voltagem" placeholder="Ex: 110" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantidade Total *</label>
+                        <input type="number" id="qtdTotal" placeholder="0" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Funcionando *</label>
+                        <input type="number" id="qtdFuncionando" placeholder="0" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Em Garantia *</label>
+                        <input type="number" id="qtdGarantia" placeholder="0" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Loja *</label>
+                        <select id="loja" required></select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="observacoes" placeholder="Adicione observações..." style="min-height: 80px;"></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="salvarProtocolo()">
+                        <i class="fas fa-save"></i> Protocolar
+                    </button>
+                    <button class="btn btn-secondary" onclick="limparFormulario()">
+                        <i class="fas fa-eraser"></i> Limpar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTROS -->
+        <div id="filtros" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <i class="fas fa-filter"></i>
+                    <h2>Filtrar Protocolos</h2>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Produto</label>
+                        <select id="filterProduto" onchange="aplicarFiltros()"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Loja</label>
+                        <select id="filterLoja" onchange="aplicarFiltros()"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Voltagem</label>
+                        <input type="text" id="filterVoltagem" placeholder="Ex: 110" onkeyup="aplicarFiltros()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="filterStatus" onchange="aplicarFiltros()">
+                            <option value="">Todos</option>
+                            <option value="funcionando">Funcionando</option>
+                            <option value="garantia">Garantia</option>
+                            <option value="misto">Misto</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Data</label>
+                        <input type="date" id="filterData" onchange="aplicarFiltros()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pesquisa Geral</label>
+                        <input type="text" id="filterBusca" placeholder="Buscar..." onkeyup="aplicarFiltros()">
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="limparFiltros()">
+                    <i class="fas fa-redo"></i> Limpar Filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- LISTAGEM -->
+        <div id="listagem" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <i class="fas fa-list"></i>
+                    <h2>Protocolos Cadastrados</h2>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th onclick="ordenarTabela('id')">ID ↕</th>
+                                <th onclick="ordenarTabela('data')">Data/Hora ↕</th>
+                                <th onclick="ordenarTabela('produto')">Produto ↕</th>
+                                <th>Voltagem</th>
+                                <th onclick="ordenarTabela('qtdTotal')">Total ↕</th>
+                                <th>Funcionando</th>
+                                <th>Garantia</th>
+                                <th>Loja</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyProtocolos">
+                            <tr>
+                                <td colspan="9" class="no-data">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhum protocolo cadastrado</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="paginacao"></div>
+            </div>
+        </div>
+
+        <!-- GERENCIAMENTO -->
+        <div id="gerenciamento" class="tab-content">
+            <!-- PRODUTOS -->
+            <div class="section">
+                <div class="section-header">
+                    <i class="fas fa-cubes"></i>
+                    <h2>Gerenciar Produtos</h2>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome do Produto</label>
+                        <input type="text" id="novoProduto" placeholder="Ex: S7">
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-success" onclick="adicionarProduto()">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="management-list" id="listaProdutos"></div>
+            </div>
+
+            <!-- LOJAS -->
+            <div class="section">
+                <div class="section-header">
+                    <i class="fas fa-store"></i>
+                    <h2>Gerenciar Lojas</h2>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome da Loja</label>
+                        <input type="text" id="novaLoja" placeholder="Ex: NOVA LOJA">
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-success" onclick="adicionarLoja()">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="management-list" id="listaLojas"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMAÇÃO -->
+    <div class="modal" id="modalConfirm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirmação</h3>
+                <button class="modal-close" onclick="fecharModal('modalConfirm')">✕</button>
+            </div>
+            <p id="modalTexto" style="margin-bottom: 20px; color: var(--text-secondary);"></p>
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="confirmarDelecao()">
+                    <i class="fas fa-trash"></i> Sim, Deletar
+                </button>
+                <button class="btn btn-secondary" onclick="fecharModal('modalConfirm')">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL COMPARTILHAMENTO -->
+    <div class="modal" id="modalCompartilhamento">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Compartilhar Dados</h3>
+                <button class="modal-close" onclick="fecharModal('modalCompartilhamento')">✕</button>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h4 style="color: var(--text-primary); margin-bottom: 15px;">QR Code</h4>
+                <div id="qrcodeContainer" style="display: flex; justify-content: center; margin-bottom: 15px;"></div>
+                <button class="btn btn-primary" onclick="copiarCodigoCompartilhamento()" style="width: 100%;">
+                    <i class="fas fa-copy"></i> Copiar Código
+                </button>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+            <div>
+                <h4 style="color: var(--text-primary); margin-bottom: 15px;">Exportar/Importar</h4>
+                <button class="btn btn-success" onclick="exportarDadosJSON()" style="width: 100%; margin-bottom: 10px;">
+                    <i class="fas fa-download"></i> Exportar JSON
+                </button>
+                <div class="form-group">
+                    <label>Colar código ou JSON</label>
+                    <textarea id="codigoAcesso" placeholder="Cole aqui..." style="min-height: 100px;"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="sincronizarDados()" style="width: 100%;">
+                    <i class="fas fa-sync"></i> Importar/Sincronizar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DADOS GLOBAIS ==========
+        let produtos = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+        let lojas = ['YZHAO', 'EVER', 'SH', 'LT'];
+        let protocolos = [];
+        let paginaAtual = 1;
+        const itensPorPagina = 10;
+        let deleteCallback = null;
+        let filtrosAtivos = {};
+        let sortColumn = 'data';
+        let sortAsc = false;
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Iniciando sistema...');
+            
+            // Carregar dados
+            carregarDados();
+            console.log('✓ Dados carregados:', { produtos, lojas, protocolos: protocolos.length });
+            
+            // Preencher todos os selects
+            preencherTodosOsSelects();
+            console.log('✓ Selects preenchidos');
+            
+            // Renderizar interface
+            atualizarDashboard();
+            renderizarListaProdutos();
+            renderizarListaLojas();
+            renderizarListaProtocolos();
+            
+            console.log('✓ Sistema pronto!');
+        });
+
+        // ========== DADOS ==========
+        function carregarDados() {
+            try {
+                const p = localStorage.getItem('produtos');
+                const l = localStorage.getItem('lojas');
+                const pr = localStorage.getItem('protocolos');
+
+                if (p) produtos = JSON.parse(p);
+                if (l) lojas = JSON.parse(l);
+                if (pr) protocolos = JSON.parse(pr);
+            } catch (e) {
+                console.error('Erro ao carregar localStorage:', e);
+                localStorage.clear();
+            }
+        }
+
+        function salvarDados() {
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+            localStorage.setItem('lojas', JSON.stringify(lojas));
+            localStorage.setItem('protocolos', JSON.stringify(protocolos));
+        }
+
+        // ========== SELECTS ==========
+        function preencherTodosOsSelects() {
+            const selects = [
+                { id: 'produto', dados: produtos },
+                { id: 'loja', dados: lojas },
+                { id: 'filterProduto', dados: produtos },
+                { id: 'filterLoja', dados: lojas }
+            ];
+
+            selects.forEach(s => {
+                const el = document.getElementById(s.id);
+                if (el) {
+                    el.innerHTML = '<option value="">-- Selecione --</option>' +
+                        s.dados.map(item => `<option value="${item}">${item}</option>`).join('');
+                }
+            });
+        }
+
+        // ========== PROTOCOLO ==========
+        function salvarProtocolo() {
+            const produto = document.getElementById('produto').value;
+            const voltagem = document.getElementById('voltagem').value || '-';
+            const qtdTotal = parseInt(document.getElementById('qtdTotal').value) || 0;
+            const qtdFuncionando = parseInt(document.getElementById('qtdFuncionando').value) || 0;
+            const qtdGarantia = parseInt(document.getElementById('qtdGarantia').value) || 0;
+            const loja = document.getElementById('loja').value;
+            const observacoes = document.getElementById('observacoes').value;
+
+            if (!produto || !loja || qtdTotal === 0) {
+                mostrarAlerta('Preencha todos os campos obrigatórios', 'danger');
+                return;
+            }
+
+            if (qtdFuncionando + qtdGarantia !== qtdTotal) {
+                mostrarAlerta(`Funcionando (${qtdFuncionando}) + Garantia (${qtdGarantia}) ≠ Total (${qtdTotal})`, 'danger');
+                return;
+            }
+
+            protocolos.push({
+                id: 'PROT-' + Date.now(),
+                data: new Date().toLocaleString('pt-BR'),
+                produto,
+                voltagem,
+                qtdTotal,
+                qtdFuncionando,
+                qtdGarantia,
+                loja,
+                observacoes
+            });
+
+            salvarDados();
+            mostrarAlerta('Protocolo registrado!', 'success');
+            limparFormulario();
+            atualizarDashboard();
+            renderizarListaProtocolos();
+        }
+
+        function limparFormulario() {
+            document.getElementById('produto').value = '';
+            document.getElementById('voltagem').value = '';
+            document.getElementById('qtdTotal').value = '';
+            document.getElementById('qtdFuncionando').value = '';
+            document.getElementById('qtdGarantia').value = '';
+            document.getElementById('loja').value = '';
+            document.getElementById('observacoes').value = '';
+        }
+
+        // ========== PRODUTOS ==========
+        function adicionarProduto() {
+            const nome = document.getElementById('novoProduto').value.trim().toUpperCase();
+            if (!nome) {
+                mostrarAlerta('Digite o nome', 'warning');
+                return;
+            }
+            if (produtos.includes(nome)) {
+                mostrarAlerta('Já existe', 'warning');
+                return;
+            }
+            produtos.push(nome);
+            salvarDados();
+            preencherTodosOsSelects();
+            renderizarListaProdutos();
+            document.getElementById('novoProduto').value = '';
+            mostrarAlerta('Produto adicionado!', 'success');
+        }
+
+        function removerProduto(indice) {
+            deleteCallback = () => {
+                produtos.splice(indice, 1);
+                salvarDados();
+                preencherTodosOsSelects();
+                renderizarListaProdutos();
+            };
+            abrirModalConfirm(`Remover "${produtos[indice]}"?`);
+        }
+
+        function renderizarListaProdutos() {
+            const lista = document.getElementById('listaProdutos');
+            lista.innerHTML = produtos.map((p, i) => `
+                <div class="management-item">
+                    <span>${p}</span>
+                    <div class="management-item-actions">
+                        <button class="btn btn-small btn-danger" onclick="removerProduto(${i})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== LOJAS ==========
+        function adicionarLoja() {
+            const nome = document.getElementById('novaLoja').value.trim().toUpperCase();
+            if (!nome) {
+                mostrarAlerta('Digite o nome', 'warning');
+                return;
+            }
+            if (lojas.includes(nome)) {
+                mostrarAlerta('Já existe', 'warning');
+                return;
+            }
+            lojas.push(nome);
+            salvarDados();
+            preencherTodosOsSelects();
+            renderizarListaLojas();
+            document.getElementById('novaLoja').value = '';
+            mostrarAlerta('Loja adicionada!', 'success');
+        }
+
+        function removerLoja(indice) {
+            deleteCallback = () => {
+                lojas.splice(indice, 1);
+                salvarDados();
+                preencherTodosOsSelects();
+                renderizarListaLojas();
+            };
+            abrirModalConfirm(`Remover "${lojas[indice]}"?`);
+        }
+
+        function renderizarListaLojas() {
+            const lista = document.getElementById('listaLojas');
+            lista.innerHTML = lojas.map((l, i) => `
+                <div class="management-item">
+                    <span>${l}</span>
+                    <div class="management-item-actions">
+                        <button class="btn btn-small btn-danger" onclick="removerLoja(${i})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== FILTROS ==========
+        function aplicarFiltros() {
+            filtrosAtivos = {
+                produto: document.getElementById('filterProduto').value,
+                loja: document.getElementById('filterLoja').value,
+                voltagem: document.getElementById('filterVoltagem').value.toLowerCase(),
+                status: document.getElementById('filterStatus').value,
+                data: document.getElementById('filterData').value,
+                busca: document.getElementById('filterBusca').value.toLowerCase()
+            };
+            paginaAtual = 1;
+            renderizarListaProtocolos();
+        }
+
+        function limparFiltros() {
+            document.getElementById('filterProduto').value = '';
+            document.getElementById('filterLoja').value = '';
+            document.getElementById('filterVoltagem').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterData').value = '';
+            document.getElementById('filterBusca').value = '';
+            filtrosAtivos = {};
+            paginaAtual = 1;
+            renderizarListaProtocolos();
+            mostrarAlerta('Filtros limpos', 'success');
+        }
+
+        function filtrarProtocolos() {
+            return protocolos.filter(p => {
+                if (filtrosAtivos.produto && p.produto !== filtrosAtivos.produto) return false;
+                if (filtrosAtivos.loja && p.loja !== filtrosAtivos.loja) return false;
+                if (filtrosAtivos.voltagem && !p.voltagem.toLowerCase().includes(filtrosAtivos.voltagem)) return false;
+                if (filtrosAtivos.data && !p.data.includes(filtrosAtivos.data)) return false;
+                if (filtrosAtivos.busca) {
+                    const busca = filtrosAtivos.busca;
+                    if (!`${p.id}${p.produto}${p.loja}${p.observacoes}`.toLowerCase().includes(busca)) return false;
+                }
+                if (filtrosAtivos.status) {
+                    if (filtrosAtivos.status === 'funcionando' && p.qtdGarantia > 0) return false;
+                    if (filtrosAtivos.status === 'garantia' && p.qtdFuncionando > 0) return false;
+                    if (filtrosAtivos.status === 'misto' && (p.qtdGarantia === 0 || p.qtdFuncionando === 0)) return false;
+                }
+                return true;
+            });
+        }
+
+        // ========== LISTAGEM ==========
+        function renderizarListaProtocolos() {
+            let dados = filtrarProtocolos();
+
+            // Ordenar
+            dados.sort((a, b) => {
+                const aVal = a[sortColumn];
+                const bVal = b[sortColumn];
+                let cmp = aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
+                return sortAsc ? cmp : -cmp;
+            });
+
+            const inicio = (paginaAtual - 1) * itensPorPagina;
+            const paginados = dados.slice(inicio, inicio + itensPorPagina);
+
+            const tbody = document.getElementById('tbodyProtocolos');
+            if (paginados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data"><i class="fas fa-inbox"></i><p>Nenhum dado</p></td></tr>';
+            } else {
+                tbody.innerHTML = paginados.map(p => `
+                    <tr ${p.qtdGarantia > 0 && p.qtdFuncionando === 0 ? 'class="warranty-highlight"' : ''}>
+                        <td>${p.id}</td>
+                        <td>${p.data}</td>
+                        <td>${p.produto}</td>
+                        <td>${p.voltagem}</td>
+                        <td>${p.qtdTotal}</td>
+                        <td><span class="badge badge-success">${p.qtdFuncionando}</span></td>
+                        <td><span class="badge badge-danger">${p.qtdGarantia}</span></td>
+                        <td>${p.loja}</td>
+                        <td>
+                            <button class="btn btn-small btn-danger" onclick="deletarProtocolo('${p.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const totalPaginas = Math.ceil(dados.length / itensPorPagina);
+            const paginacao = document.getElementById('paginacao');
+            let html = '';
+            for (let i = 1; i <= totalPaginas; i++) {
+                html += `<button onclick="paginaAtual=${i}; renderizarListaProtocolos()" ${paginaAtual === i ? 'style="background: var(--primary)"' : ''}>${i}</button>`;
+            }
+            paginacao.innerHTML = html;
+        }
+
+        function deletarProtocolo(id) {
+            deleteCallback = () => {
+                protocolos = protocolos.filter(p => p.id !== id);
+                salvarDados();
+                atualizarDashboard();
+                renderizarListaProtocolos();
+            };
+            abrirModalConfirm('Deletar protocolo?');
+        }
+
+        function ordenarTabela(col) {
+            if (sortColumn === col) {
+                sortAsc = !sortAsc;
+            } else {
+                sortColumn = col;
+                sortAsc = true;
+            }
+            renderizarListaProtocolos();
+        }
+
+        // ========== DASHBOARD ==========
+        function atualizarDashboard() {
+            document.getElementById('totalProtocolos').textContent = protocolos.length;
+            document.getElementById('totalProdutos').textContent = protocolos.reduce((a, p) => a + p.qtdTotal, 0);
+            document.getElementById('totalFuncionando').textContent = protocolos.reduce((a, p) => a + p.qtdFuncionando, 0);
+            document.getElementById('totalGarantia').textContent = protocolos.reduce((a, p) => a + p.qtdGarantia, 0);
+        }
+
+        // ========== COMPARTILHAMENTO ==========
+        function abrirCompartilhamento() {
+            abrirModal('modalCompartilhamento');
+            setTimeout(() => {
+                const qr = document.getElementById('qrcodeContainer');
+                qr.innerHTML = '';
+                const dados = btoa(JSON.stringify({ produtos, lojas, protocolos }));
+                new QRCode(qr, { text: dados, width: 150, height: 150 });
+            }, 100);
+        }
+
+        function copiarCodigoCompartilhamento() {
+            const dados = btoa(JSON.stringify({ produtos, lojas, protocolos }));
+            navigator.clipboard.writeText(dados).then(() => {
+                mostrarAlerta('Código copiado!', 'success');
+            });
+        }
+
+        function exportarDadosJSON() {
+            const dados = JSON.stringify({ produtos, lojas, protocolos }, null, 2);
+            const blob = new Blob([dados], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dados_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            mostrarAlerta('Exportado!', 'success');
+        }
+
+        function sincronizarDados() {
+            const codigo = document.getElementById('codigoAcesso').value.trim();
+            if (!codigo) {
+                mostrarAlerta('Cole um código', 'warning');
+                return;
+            }
+            try {
+                const dados = JSON.parse(atob(codigo));
+                if (dados.produtos && dados.lojas && dados.protocolos) {
+                    produtos = [...new Set([...produtos, ...dados.produtos])];
+                    lojas = [...new Set([...lojas, ...dados.lojas])];
+                    const idsExistentes = new Set(protocolos.map(p => p.id));
+                    const novos = dados.protocolos.filter(p => !idsExistentes.has(p.id));
+                    protocolos = [...protocolos, ...novos];
+                    salvarDados();
+                    preencherTodosOsSelects();
+                    renderizarListaProdutos();
+                    renderizarListaLojas();
+                    atualizarDashboard();
+                    renderizarListaProtocolos();
+                    document.getElementById('codigoAcesso').value = '';
+                    mostrarAlerta(`Sincronizado! ${novos.length} novo(s)`, 'success');
+                }
+            } catch (e) {
+                mostrarAlerta('Código inválido', 'danger');
+            }
+        }
+
+        // ========== EXPORTAÇÃO ==========
+        function exportExcel() {
+            const dados = filtrarProtocolos();
+            if (dados.length === 0) {
+                mostrarAlerta('Nenhum dado', 'warning');
+                return;
+            }
+            const ws = XLSX.utils.aoa_to_sheet([
+                ['ID', 'Data', 'Produto', 'Voltagem', 'Total', 'Funcionando', 'Garantia', 'Loja', 'Observações'],
+                ...dados.map(p => [p.id, p.data, p.produto, p.voltagem, p.qtdTotal, p.qtdFuncionando, p.qtdGarantia, p.loja, p.observacoes])
+            ]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Protocolos');
+            XLSX.writeFile(wb, 'protocolos.xlsx');
+        }
+
+        function exportPDF() {
+            const dados = filtrarProtocolos();
+            if (dados.length === 0) {
+                mostrarAlerta('Nenhum dado', 'warning');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text('Relatório de Protocolos', 10, 10);
+            const tableData = [
+                ['ID', 'Data', 'Produto', 'Total', 'Func', 'Gar', 'Loja'],
+                ...dados.map(p => [p.id.substring(0, 10), p.data.split(' ')[0], p.produto, p.qtdTotal, p.qtdFuncionando, p.qtdGarantia, p.loja])
+            ];
+            doc.autoTable({ head: [tableData[0]], body: tableData.slice(1), startY: 20 });
+            doc.save('relatorio.pdf');
+        }
+
+        // ========== UI ==========
+        function mostrarAlerta(msg, tipo) {
+            const alerta = document.createElement('div');
+            alerta.className = `alert alert-${tipo}`;
+            alerta.innerHTML = `<i class="fas fa-check"></i> ${msg}`;
+            document.getElementById('alertContainer').appendChild(alerta);
+            setTimeout(() => alerta.remove(), 4000);
+        }
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function abrirModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function fecharModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function abrirModalConfirm(msg) {
+            document.getElementById('modalTexto').textContent = msg;
+            abrirModal('modalConfirm');
+        }
+
+        function confirmarDelecao() {
+            if (deleteCallback) {
+                deleteCallback();
+                fecharModal('modalConfirm');
+            }
+        }
+
+        // Fechar modais ao clicar fora
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
